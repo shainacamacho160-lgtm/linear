@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InequalityLab — Grade 8</title>
+<style>
+:root {
+  --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a;
+  --accent:#5b8dee; --accent2:#f7c948; --green:#3ecf8e;
+  --red:#ff6b6b; --purple:#a78bfa; --text:#e8eaf0;
+  --muted:#7a7f9a; --border:#2e3250;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* LANDING */
+#landing{flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 50%,#1a2a5e44 0%,transparent 60%),var(--bg);padding:30px;gap:10px;}
+.logo{font-size:2.6rem;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{color:var(--muted);font-size:.9rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:36px;}
+.role-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.role-card{background:var(--surface);border:2px solid var(--border);border-radius:20px;
+  padding:36px 40px;width:280px;cursor:pointer;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  display:flex;flex-direction:column;align-items:center;gap:10px;user-select:none;}
+.role-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 12px 40px #5b8dee22;}
+.role-icon{font-size:2.8rem;}
+.role-title{font-size:1.2rem;font-weight:800;}
+.role-desc{color:var(--muted);font-size:.85rem;text-align:center;line-height:1.5;}
+
+/* SIGN-IN */
+#student-signin,#teacher-signin{flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:20px;}
+.signin-box{background:var(--surface);border:2px solid var(--border);border-radius:20px;
+  padding:40px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:16px;}
+.signin-box h2{font-size:1.5rem;font-weight:800;}
+.signin-box p{color:var(--muted);font-size:.88rem;line-height:1.5;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;}
+.field input{background:var(--bg);border:2px solid var(--border);border-radius:10px;
+  padding:12px 14px;color:var(--text);font-size:1rem;outline:none;transition:border-color .2s;font-family:inherit;}
+.field input:focus{border-color:var(--accent);}
+.btn{padding:13px 24px;border-radius:10px;border:none;cursor:pointer;font-size:1rem;font-weight:800;transition:all .15s;font-family:inherit;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);font-size:.9rem;}
+.btn-ghost:hover{color:var(--text);}
+.err-msg{color:var(--red);font-size:.83rem;display:none;padding:8px 12px;background:#3a1a1a;border-radius:8px;}
+
+/* APP */
+#app{flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:var(--surface);border-bottom:2px solid var(--border);
+  padding:10px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap;}
+.topbar-logo{font-weight:900;font-size:1.1rem;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.topbar-pill{font-size:.75rem;color:var(--muted);background:var(--surface2);padding:3px 10px;border-radius:20px;}
+.topbar-user{font-size:.85rem;color:var(--muted);margin-left:auto;}
+.topbar-user span{color:var(--accent2);font-weight:700;}
+.app-body{display:flex;flex:1;overflow:hidden;}
+
+/* PANEL */
+.left-panel{width:310px;background:var(--surface);border-right:2px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.psec{padding:14px;border-bottom:1px solid var(--border);}
+.psec h3{font-size:.72rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.ineq-display{background:var(--bg);border:2px solid var(--border);border-radius:10px;
+  padding:11px 13px;font-family:'Courier New',monospace;font-size:1rem;color:var(--accent2);
+  min-height:42px;word-break:break-all;margin-bottom:10px;}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.key{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:9px 4px;font-family:'Courier New',monospace;font-size:.85rem;color:var(--text);
+  cursor:pointer;text-align:center;transition:all .1s;user-select:none;font-weight:700;}
+.key:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.key.sym{color:var(--accent);}
+.key.del{background:#3a1a1a;color:var(--red);}
+.key.del:hover{background:var(--red);color:#fff;}
+.key.go{background:var(--green);color:#fff;font-weight:800;font-size:.85rem;grid-column:span 2;border-color:var(--green);}
+.key.go:hover{filter:brightness(1.1);}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.toggle-label{font-size:.88rem;font-weight:600;}
+.tog{width:42px;height:22px;border-radius:11px;background:var(--border);
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--green);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;}
+.tog.on::after{left:23px;}
+.story-info{background:#1a2e20;border:1px solid #3ecf8e44;border-radius:10px;
+  padding:10px 12px;font-size:.82rem;color:var(--green);display:none;line-height:1.5;margin-top:6px;}
+.story-info.show{display:block;}
+
+.tracker{background:var(--bg);border:2px solid var(--border);border-radius:10px;
+  padding:11px 13px;font-family:'Courier New',monospace;font-size:.83rem;line-height:1.7;min-height:68px;}
+.t-val{color:var(--accent2);font-weight:700;}
+.t-true{color:var(--green);font-weight:700;}
+.t-false{color:var(--red);font-weight:700;}
+.btn-exp{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:10px;font-size:.84rem;font-weight:700;color:var(--text);cursor:pointer;width:100%;transition:all .15s;font-family:inherit;}
+.btn-exp:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* CANVAS */
+.canvas-wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#1a1d2f 0%,var(--bg) 100%);}
+canvas{cursor:crosshair;display:block;}
+
+/* POPUP */
+.overlay{position:fixed;inset:0;background:#00000077;z-index:999;display:none;}
+.overlay.show{display:block;}
+.popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);
+  background:var(--surface);border:2px solid var(--border);border-radius:20px;
+  padding:26px 28px;max-width:370px;width:92%;box-shadow:0 20px 60px #000a;
+  z-index:1000;opacity:0;pointer-events:none;transition:all .2s;}
+.popup.show{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1);}
+.popup.tp{border-color:var(--green);}
+.popup.fp{border-color:var(--red);}
+.popup h3{font-size:1.3rem;font-weight:800;margin-bottom:8px;}
+.popup.tp h3{color:var(--green);}
+.popup.fp h3{color:var(--red);}
+.popup p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:8px;}
+.calc-box{background:var(--bg);border-radius:10px;padding:11px 13px;
+  font-family:'Courier New',monospace;font-size:.8rem;line-height:1.8;
+  color:var(--accent2);margin-bottom:10px;white-space:pre-wrap;}
+.hint-box{background:#2a1f0e;border:1px solid #f7c94844;border-radius:10px;
+  padding:10px 12px;font-size:.83rem;color:var(--accent2);line-height:1.5;margin-bottom:12px;display:none;}
+.pop-close{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:9px 20px;font-size:.9rem;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;}
+
+/* DASHBOARD */
+#dashboard{flex-direction:column;background:var(--bg);}
+.dash-top{background:var(--surface);border-bottom:2px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.dash-top h1{font-size:1.2rem;font-weight:800;}
+.live-badge{background:var(--purple);color:#fff;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:800;}
+.dash-body{padding:22px 24px;flex:1;overflow-y:auto;}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.scard{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;}
+.scard .sn{font-weight:800;font-size:.95rem;}
+.scard .st{color:var(--muted);font-size:.78rem;}
+.scard .si{font-family:'Courier New',monospace;font-size:.8rem;color:var(--accent2);background:var(--bg);border-radius:6px;padding:5px 9px;}
+.scard .ss{display:flex;gap:8px;font-size:.8rem;flex-wrap:wrap;}
+.chip{padding:3px 9px;border-radius:20px;font-weight:700;}
+.chip.g{background:#1a3a2a;color:var(--green);}
+.chip.r{background:#3a1a1a;color:var(--red);}
+.no-s{color:var(--muted);text-align:center;padding:60px;font-size:.95rem;grid-column:1/-1;}
+
+@media(max-width:650px){
+  .app-body{flex-direction:column;}
+  .left-panel{width:100%;max-height:48vh;border-right:none;border-bottom:2px solid var(--border);}
+  .role-cards{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN (LOGIN / SIGNUP FIRST PAGE) -->
+<div class="screen active" id="auth">
+
+  <div class="signin-box">
+
+    <div style="font-size:2rem;text-align:center">🔐</div>
+    <h2 id="auth-title">Login</h2>
+
+    <!-- TOGGLE -->
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;">
+      <button class="btn btn-ghost" id="show-login">Login</button>
+      <button class="btn btn-ghost" id="show-signup">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="field">
+        <label>Username</label>
+       <input type="email" id="login-user" placeholder="Enter email">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password">
+      </div>
+
+      <div class="err-msg" id="login-err">Invalid username or password</div>
+
+      <button class="btn btn-primary" id="btn-login">Login</button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signup-form" style="display:none">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="su-name" placeholder="Juan Dela Cruz">
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+<input type="email" id="su-user" placeholder="student@gmail.com">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="su-pass" placeholder="password">
+      </div>
+
+      <div class="err-msg" id="signup-err">Fill all fields</div>
+
+      <button class="btn btn-primary" id="btn-signup">Sign Up</button>
+    </div>
+
+  </div>
+</button>
+</div>
+
+<!-- LANDING -->
+<div class="screen" id="landing">
+</button>
+  <div style="text-align:center">
+    <div class="logo">InequalityLab</div>
+    <div class="logo-sub">Grade 8 · Linear Inequalities in Two Variables</div>
+    <div class="role-cards">
+      <div class="role-card" id="rc-student">
+        <div class="role-icon">🎒</div>
+        <div class="role-title">I'm a Student</div>
+        <div class="role-desc">Sign in with your full name to explore inequalities and track your progress.</div>
+      </div>
+      <div class="role-card" id="rc-teacher">
+        <div class="role-icon">🏫</div>
+        <div class="role-title">I'm a Teacher</div>
+        <div class="role-desc">Access the Teacher Portal to monitor student activity in real time.</div>
+      </div>
+    </div>
+  </div>
+  <button id="btn-clear-all" style="
+  margin-top:20px;
+  padding:10px 16px;
+  border:none;
+  border-radius:10px;
+  background:#ff6b6b;
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+">
+🗑 Clear All Teacher Data
+</button>
+</div>
+
+<!-- STUDENT SIGN-IN -->
+<div class="screen" id="student-signin">
+  <div class="signin-box">
+    <div style="font-size:2rem">🎒</div>
+    <h2>Student Sign-In</h2>
+    <p>Enter your <strong>full name</strong> (first and last) to begin. Your activity will be recorded.</p>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="sname-input" placeholder="e.g. Maria Santos" autocomplete="off">
+    </div>
+    <div class="err-msg" id="s-err">Please enter your full name (first and last name required).</div>
+    <button class="btn btn-primary" id="btn-s-go">Start Exploring →</button>
+    <button class="btn btn-ghost" id="btn-s-back">← Back</button>
+  </div>
+</div>
+
+<!-- TEACHER SIGN-IN -->
+<div class="screen" id="teacher-signin">
+  <div class="signin-box">
+    <div style="font-size:2rem">🏫</div>
+    <h2>Teacher Portal</h2>
+    <p>Sign in with your authorized credentials.<br>
+      <em style="color:var(--muted);font-size:.8rem">Demo — username: <strong>teacher</strong> &nbsp;/&nbsp; password: <strong>math2024</strong></em></p>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="t-user" placeholder="teacher" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="t-pass" placeholder="••••••••">
+    </div>
+    <div class="err-msg" id="t-err">Invalid credentials. Use: teacher / math2024</div>
+    <button class="btn btn-primary" id="btn-t-go">Access Dashboard →</button>
+    <button class="btn btn-ghost" id="btn-t-back">← Back</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="app">
+  <div class="topbar">
+    <span class="topbar-logo">InequalityLab</span>
+    <span class="topbar-pill">Grade 8 · Linear Inequalities</span>
+    <span class="topbar-user">Student: <span id="topbar-name">—</span></span>
+    <button class="btn btn-ghost" id="btn-app-out" style="font-size:.8rem">Sign Out</button>
+  </div>
+  <div class="app-body">
+    <div class="left-panel">
+      <div class="psec">
+        <h3>Enter Inequality</h3>
+        <div class="ineq-display" id="ineq-display">2x + 3y ≤ 6</div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+      <div class="psec">
+        <h3>Options</h3>
+        <div class="toggle-row">
+          <span class="toggle-label">📖 Story Mode</span>
+          <div class="tog" id="tog-story"></div>
+        </div>
+        <div class="story-info" id="story-info">
+          🛒 <strong>Context:</strong> Budget = ₱60. Apples (x) cost ₱20, Oranges (y) cost ₱30. The shaded region shows what you <em>can afford</em>!
+        </div>
+        <div class="toggle-row" style="margin-top:10px">
+          <span class="toggle-label">🎨 Show Shading</span>
+          <div class="tog on" id="tog-shade"></div>
+        </div>
+        <div class="toggle-row" style="margin-top:8px">
+          <span class="toggle-label">📍 Draggable Point</span>
+          <div class="tog on" id="tog-point"></div>
+        </div>
+      </div>
+      <div class="psec">
+        <h3>Real-Time Tracker</h3>
+        <div class="tracker" id="tracker">Click the graph or drag the point to see live evaluation.</div>
+      </div>
+      <div class="psec">
+        <h3>Export</h3>
+        <button class="btn-exp" id="btn-export">📥 Save Graph as Image</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="graph"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="dashboard">
+  <div class="dash-top">
+    <h1>📊 Teacher Dashboard</h1>
+    <span class="live-badge">● LIVE</span>
+    <span style="margin-left:auto;color:var(--muted);font-size:.82rem">Refreshes every 5s</span>
+    <button class="btn btn-ghost" id="btn-dash-out" style="font-size:.8rem">Sign Out</button>
+  </div>
+  <div class="dash-body">
+    <div class="dash-grid" id="dash-grid"></div>
+  </div>
+</div>
+
+<script type="module">
+
+// FIREBASE IMPORTS
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithPopup,
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  addDoc,
+  collection,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+
+// FIREBASE CONFIG
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyApbg0HIeX7i7WowDDJi56ugDKTK77usjg",
+  authDomain: "inequalitylab-d681a.firebaseapp.com",
+  projectId: "inequalitylab-d681a",
+  storageBucket: "inequalitylab-d681a.firebasestorage.app",
+  messagingSenderId: "790894402840",
+  appId: "1:790894402840:web:8045cd8e0be683dd73526d",
+  measurementId: "G-45HN0DKDPR"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+// HELPER
+function gel(id){
+  return document.getElementById(id);
+}
+
+
+// SHOW SCREEN
+function showScreen(id){
+
+  document.querySelectorAll('.screen')
+    .forEach(s => s.classList.remove('active'));
+
+  gel(id).classList.add('active');
+}
+
+
+// CURRENT USER
+let currentStudent = "";
+
+
+// ======================
+// LOGIN / SIGNUP TOGGLE
+// ======================
+
+gel('show-login').onclick = function(){
+
+  gel('login-form').style.display = 'block';
+
+  gel('signup-form').style.display = 'none';
+
+  gel('auth-title').textContent = 'Login';
+};
+
+gel('show-signup').onclick = function(){
+
+  gel('login-form').style.display = 'none';
+
+  gel('signup-form').style.display = 'block';
+
+  gel('auth-title').textContent = 'Sign Up';
+};
+
+
+// ======================
+// SIGN UP
+// ======================
+
+gel('btn-signup').onclick = async function(){
+
+  const name = gel('su-name').value.trim();
+
+  const email = gel('su-user').value.trim();
+
+  const pass = gel('su-pass').value.trim();
+
+  if(!name || !email || !pass){
+
+    gel('signup-err').style.display = 'block';
+
+    return;
+  }
+
+  try{
+
+    const userCredential =
+      await createUserWithEmailAndPassword(auth, email, pass);
+
+    await updateProfile(userCredential.user, {
+      displayName: name
+    });
+
+    await setDoc(
+      doc(db, "students", userCredential.user.uid),
+      {
+        name: name,
+        email: email,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    alert("Account created successfully!");
+
+    currentStudent = name;
+
+    gel('topbar-name').textContent = name;
+
+    showScreen('landing');
+
+  }catch(err){
+
+    console.log(err);
+
+    alert(err.message);
+  }
+};
+
+
+// ======================
+// LOGIN
+// ======================
+
+gel('btn-login').onclick = async function(){
+
+  const email = gel('login-user').value.trim();
+
+  const pass = gel('login-pass').value.trim();
+
+  try{
+
+    const userCredential =
+      await signInWithEmailAndPassword(auth, email, pass);
+
+    const user = userCredential.user;
+
+    currentStudent = user.displayName;
+
+    gel('topbar-name').textContent = user.displayName;
+
+    await addDoc(collection(db, "loginHistory"), {
+      name: user.displayName,
+      email: user.email,
+      action: "LOGIN",
+      time: serverTimestamp()
+    });
+
+    alert("Login successful!");
+
+    showScreen('landing');
+
+  }catch(err){
+
+    console.log(err);
+
+    gel('login-err').style.display = 'block';
+  }
+};
+
+
+// ======================
+// AUTH STATE
+// ======================
+
+onAuthStateChanged(auth, (user)=>{
+
+  if(user){
+
+    currentStudent = user.displayName;
+
+    gel('topbar-name').textContent = user.displayName;
+  }
+});
+
+
+// ======================
+// LOGOUT
+// ======================
+
+gel('btn-app-out').onclick = async function(){
+
+  try{
+
+    await signOut(auth);
+
+    showScreen('auth');
+
+  }catch(err){
+
+    console.log(err);
+  }
+};
+
+
+// ======================
+// LANDING BUTTONS
+// ======================
+
+gel('rc-student').onclick = function(){
+
+  showScreen('student-signin');
+};
+
+gel('rc-teacher').onclick = function(){
+
+  showScreen('teacher-signin');
+};
+
+gel('btn-s-back').onclick = function(){
+
+  showScreen('landing');
+};
+
+gel('btn-t-back').onclick = function(){
+
+  showScreen('landing');
+};
+
+
+(function(){
+  
+// ── helpers ──
+function gel(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  gel(id).classList.add('active');
+  if(id==='app'){ setTimeout(function(){ initCanvas(); renderGraph(); },60); }
+  if(id==='dashboard'){ renderDashboard(); startDashRefresh(); }
+}
+
+// ── state ──
+var currentStudent='', storyMode=false, showShade=true, showPoint=true;
+var parsed={a:2,b:3,c:6,sym:'≤'};
+var rawInput='2x + 3y ≤ 6';
+var dragPt={x:1,y:1}, dragging=false;
+var canvas,ctx,W,H,OX,OY,SC;
+var dashTimer=null;
+
+// ── sign-in ──
+function studentSignIn(){
+  var nm=gel('sname-input').value.trim();
+  var parts=nm.split(/\s+/).filter(function(p){return p.length>0;});
+  if(parts.length<2){ gel('s-err').style.display='block'; return; }
+  gel('s-err').style.display='none';
+  currentStudent=nm;
+  gel('topbar-name').textContent=nm;
+  saveSession({name:nm,time:new Date().toLocaleTimeString(),ineq:rawInput,clicks:0,trueClicks:0,falseClicks:0});
+  showScreen('app');
+}
+function teacherSignIn(){
+  var u=gel('t-user').value.trim(), p=gel('t-pass').value.trim();
+  if(u==='teacher'&&p==='math2024'){ gel('t-err').style.display='none'; showScreen('dashboard'); }
+  else { gel('t-err').style.display='block'; }
+}
+
+// ── sessions ──
+function getSessions(){ try{ return JSON.parse(localStorage.getItem('iq_sess')||'[]'); }catch(e){return[];} }
+function saveSession(data){
+  let s = getSessions();
+
+  let i = s.findIndex(x => x.name === data.name);
+
+  if(i >= 0){
+    // merge + store HISTORY instead of overwriting
+    s[i].time = data.time || s[i].time;
+    
+    // initialize arrays if missing
+    if(!s[i].workHistory) s[i].workHistory = [];
+    if(!s[i].clickHistory) s[i].clickHistory = [];
+
+    // push new work
+    if(data.ineq){
+      s[i].workHistory.push({
+        ineq: data.ineq,
+        time: new Date().toLocaleTimeString()
+      });
+    }
+
+    s[i].clicks = data.clicks ?? s[i].clicks ?? 0;
+    s[i].trueClicks = data.trueClicks ?? s[i].trueClicks ?? 0;
+    s[i].falseClicks = data.falseClicks ?? s[i].falseClicks ?? 0;
+
+  } else {
+    s.push({
+      name: data.name,
+      time: data.time,
+      clicks: 0,
+      trueClicks: 0,
+      falseClicks: 0,
+      workHistory: data.ineq ? [{
+        ineq: data.ineq,
+        time: new Date().toLocaleTimeString()
+      }] : []
+    });
+  }
+
+  localStorage.setItem('iq_sess', JSON.stringify(s));
+  // SAVE TO FIREBASE
+if(auth.currentUser){
+
+  addDoc(collection(db, "studentWork"), {
+    uid: auth.currentUser.uid,
+    name: auth.currentUser.displayName,
+    email: auth.currentUser.email,
+    inequality: data.ineq || "",
+    clicks: data.clicks || 0,
+    trueClicks: data.trueClicks || 0,
+    falseClicks: data.falseClicks || 0,
+    createdAt: serverTimestamp()
+  });
+
+}
+}
+function recordClick(correct){
+  var s=getSessions(), i=s.findIndex(function(x){return x.name===currentStudent;});
+  if(i<0) return;
+  s[i].clicks=(s[i].clicks||0)+1;
+  if(correct) s[i].trueClicks=(s[i].trueClicks||0)+1;
+  else s[i].falseClicks=(s[i].falseClicks||0)+1;
+  s[i].ineq=rawInput;
+  try{ localStorage.setItem('iq_sess',JSON.stringify(s)); }catch(e){}
+}
+
+// ── keypad ──
+var KEYS=['7','8','9','x','DEL','4','5','6','y','(','1','2','3','+',')','0','.','−','×','','≤','≥','<','>','=','GRAPH'];
+function buildKeypad(){
+  var kp=gel('keypad'); kp.innerHTML='';
+  KEYS.forEach(function(k){
+    if(k===''){kp.appendChild(document.createElement('div'));return;}
+    var btn=document.createElement('div');
+    var cls='key';
+    if(['≤','≥','<','>','='].indexOf(k)>=0) cls+=' sym';
+    if(k==='DEL') cls+=' del';
+    if(k==='GRAPH') cls+=' go';
+    btn.className=cls;
+    btn.textContent=k==='GRAPH'?'▶ Graph It':k;
+    if(k==='GRAPH') btn.style.gridColumn='span 2';
+    (function(key){ btn.addEventListener('click',function(){ keyPress(key); }); })(k);
+    kp.appendChild(btn);
+  });
+}
+function keyPress(k){
+  if(k==='DEL'){ rawInput=rawInput.slice(0,-1); }
+  else if(k==='GRAPH'){ parseAndGraph(); return; }
+  else if(k==='−') rawInput+='-';
+  else if(k==='×') rawInput+='*';
+  else rawInput+=k;
+  gel('ineq-display').textContent=rawInput||'…';
+}
+
+// ── parse ──
+function parseAndGraph(){
+  var s=rawInput.replace(/\s+/g,'');
+  var SYMS=['≤','≥','<=','>=','<','>','='];
+  var sym='≤',pos=-1,slen=1;
+  for(var i=0;i<SYMS.length;i++){
+    var idx=s.indexOf(SYMS[i]);
+    if(idx>-1){
+      sym=SYMS[i]==='<='?'≤':SYMS[i]==='>='?'≥':SYMS[i];
+      pos=idx; slen=SYMS[i].length; break;
+    }
+  }
+  if(pos<0){ alert('Include a symbol: ≤ ≥ < > ='); return; }
+  var lhs=s.slice(0,pos), rhs=s.slice(pos+slen);
+  function extract(str){
+    var a=0,b=0,c=0;
+    var xs=str.match(/([+-]?\d*\.?\d*)\*?x/g);
+    var ys=str.match(/([+-]?\d*\.?\d*)\*?y/g);
+    if(xs) xs.forEach(function(m){ var n=m.replace(/\*?x/,''); a+=n===''||n==='+'?1:n==='-'?-1:(parseFloat(n)||0); });
+    if(ys) ys.forEach(function(m){ var n=m.replace(/\*?y/,''); b+=n===''||n==='+'?1:n==='-'?-1:(parseFloat(n)||0); });
+    var rest=str.replace(/[+-]?\d*\.?\d*\*?x/g,'').replace(/[+-]?\d*\.?\d*\*?y/g,'').replace(/[()]/g,'');
+    if(rest) c=parseFloat(rest)||0;
+    return {a:a,b:b,c:c};
+  }
+  var L=extract(lhs), R=extract(rhs);
+  parsed={a:L.a-R.a, b:L.b-R.b, c:R.c-L.c, sym:sym};
+  renderGraph();
+}
+
+// ── canvas ──
+function initCanvas(){
+  canvas=gel('graph');
+  var wrap=gel('canvas-wrap');
+  W=wrap.clientWidth; H=wrap.clientHeight;
+  canvas.width=W; canvas.height=H;
+  ctx=canvas.getContext('2d');
+  OX=W/2; OY=H/2; SC=Math.min(W,H)/14;
+  canvas.onmousedown=onMD;
+  canvas.onmousemove=onMM;
+  canvas.onmouseup=function(){dragging=false;};
+  canvas.onclick=onCC;
+  canvas.ontouchstart=function(e){e.preventDefault();var t=e.touches[0];onMD({clientX:t.clientX,clientY:t.clientY});};
+  canvas.ontouchmove=function(e){e.preventDefault();var t=e.touches[0];onMM({clientX:t.clientX,clientY:t.clientY});};
+  canvas.ontouchend=function(){dragging=false;};
+}
+function c2m(cx,cy){return {mx:(cx-OX)/SC, my:-(cy-OY)/SC};}
+function m2c(mx,my){return {cx:OX+mx*SC, cy:OY-my*SC};}
+function fr(n){return Math.round(n*10)/10;}
+function evalAt(mx,my){return parsed.a*mx+parsed.b*my;}
+function satisfies(mx,my){
+  var v=evalAt(mx,my),c=parsed.c;
+  if(parsed.sym==='≤'||parsed.sym==='<=') return v<=c;
+  if(parsed.sym==='≥'||parsed.sym==='>=') return v>=c;
+  if(parsed.sym==='<') return v<c;
+  if(parsed.sym==='>') return v>c;
+  if(parsed.sym==='=') return Math.abs(v-c)<0.05;
+  return false;
+}
+
+function renderGraph(){
+  if(!canvas||!ctx) return;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0f1117'; ctx.fillRect(0,0,W,H);
+  drawGrid(); if(showShade) drawShading(); drawLine(); drawAxes();
+  if(showPoint) drawDot();
+  updateTracker(dragPt.x,dragPt.y);
+}
+function drawGrid(){
+  ctx.strokeStyle='#1e2238'; ctx.lineWidth=1;
+  for(var x=OX%SC;x<W;x+=SC){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(var y=OY%SC;y<H;y+=SC){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+function drawAxes(){
+  var xL=storyMode?'Apples':'x', yL=storyMode?'Oranges':'y';
+  ctx.strokeStyle='#3a3f5c'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,OY);ctx.lineTo(W,OY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(OX,0);ctx.lineTo(OX,H);ctx.stroke();
+  ctx.fillStyle='#5a5f7a'; ctx.font='11px Courier New,monospace'; ctx.textAlign='center';
+  for(var i=-9;i<=9;i++){
+    if(i===0) continue;
+    ctx.fillText(i,OX+i*SC,OY+16);
+    ctx.fillText(i,OX-20,OY-i*SC+4);
+  }
+  ctx.fillStyle='#7a7f9a'; ctx.font='bold 13px Segoe UI,Arial,sans-serif';
+  ctx.textAlign='left'; ctx.fillText(xL,W-36,OY-8);
+  ctx.textAlign='center'; ctx.fillText(yL,OX+14,18);
+}
+function drawShading(){
+  ctx.fillStyle=storyMode?'rgba(62,207,142,0.13)':'rgba(91,141,238,0.13)';
+  var sat=satisfies(0.001,0.001);
+  if(parsed.b!==0){
+    var x0m=-(OX/SC),x1m=(W-OX)/SC;
+    var y0=(parsed.c-parsed.a*x0m)/parsed.b, y1=(parsed.c-parsed.a*x1m)/parsed.b;
+    var cy0=OY-y0*SC, cy1=OY-y1*SC;
+    ctx.beginPath(); ctx.moveTo(0,cy0); ctx.lineTo(W,cy1);
+    if(sat){ctx.lineTo(W,H);ctx.lineTo(0,H);}
+    else   {ctx.lineTo(W,0);ctx.lineTo(0,0);}
+    ctx.closePath(); ctx.fill();
+  } else if(parsed.a!==0){
+    var cxv=OX+(parsed.c/parsed.a)*SC;
+    ctx.beginPath();
+    if(sat) ctx.rect(cxv,0,W-cxv,H); else ctx.rect(0,0,cxv,H);
+    ctx.fill();
+  }
+}
+function drawLine(){
+  var dash=parsed.sym==='<'||parsed.sym==='>';
+  ctx.strokeStyle=storyMode?'#3ecf8e':'#5b8dee'; ctx.lineWidth=2.5;
+  ctx.setLineDash(dash?[8,6]:[]);
+  if(parsed.b!==0){
+    var x0m=-(OX/SC),x1m=(W-OX)/SC;
+    var y0=(parsed.c-parsed.a*x0m)/parsed.b, y1=(parsed.c-parsed.a*x1m)/parsed.b;
+    ctx.beginPath();ctx.moveTo(0,OY-y0*SC);ctx.lineTo(W,OY-y1*SC);ctx.stroke();
+  } else if(parsed.a!==0){
+    var cxv=OX+(parsed.c/parsed.a)*SC;
+    ctx.beginPath();ctx.moveTo(cxv,0);ctx.lineTo(cxv,H);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  var lbl=storyMode
+    ?(parsed.a+'·Apples + '+parsed.b+'·Oranges '+parsed.sym+' '+parsed.c)
+    :(parsed.a+'x + '+parsed.b+'y '+parsed.sym+' '+parsed.c);
+  ctx.fillStyle=storyMode?'#3ecf8e':'#5b8dee';
+  ctx.font='bold 13px Courier New,monospace'; ctx.textAlign='left';
+  ctx.fillText(lbl,10,22);
+}
+function drawDot(){
+  var mc=m2c(dragPt.x,dragPt.y), sat=satisfies(dragPt.x,dragPt.y);
+  var col=sat?'#3ecf8e':'#ff6b6b';
+  ctx.beginPath();ctx.arc(mc.cx,mc.cy,14,0,Math.PI*2);ctx.fillStyle=col+'33';ctx.fill();
+  ctx.beginPath();ctx.arc(mc.cx,mc.cy,7,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e8eaf0';ctx.font='bold 12px Courier New,monospace';ctx.textAlign='left';
+  ctx.fillText('('+fr(dragPt.x)+', '+fr(dragPt.y)+')',mc.cx+14,mc.cy-6);
+}
+function updateTracker(mx,my){
+  var v=evalAt(mx,my), lv=Math.round(v*100)/100;
+  var sat=satisfies(mx,my);
+  var res=sat?'<span class="t-true">✓ TRUE</span>':'<span class="t-false">✗ FALSE</span>';
+  gel('tracker').innerHTML=
+    'Point: <span class="t-val">('+fr(mx)+', '+fr(my)+')</span><br>'+
+    parsed.a+'('+fr(mx)+') + '+parsed.b+'('+fr(my)+') = <span class="t-val">'+lv+'</span><br>'+
+    lv+' '+parsed.sym+' '+parsed.c+' → '+res;
+}
+
+// ── mouse ──
+function getPos(e){
+  var r=canvas.getBoundingClientRect();
+  return {cx:e.clientX-r.left, cy:e.clientY-r.top};
+}
+function onMD(e){
+  if(!showPoint) return;
+  var p=getPos(e), mc=m2c(dragPt.x,dragPt.y);
+  if(Math.hypot(p.cx-mc.cx,p.cy-mc.cy)<18) dragging=true;
+}
+function onMM(e){
+  if(!dragging) return;
+  var p=getPos(e), m=c2m(p.cx,p.cy);
+  dragPt.x=Math.round(m.mx*10)/10; dragPt.y=Math.round(m.my*10)/10;
+  renderGraph();
+}
+function onCC(e){
+  if(dragging) return;
+  var p=getPos(e);
+  if(showPoint){ var mc=m2c(dragPt.x,dragPt.y); if(Math.hypot(p.cx-mc.cx,p.cy-mc.cy)<18) return; }
+  var m=c2m(p.cx,p.cy), sat=satisfies(m.mx,m.my);
+  recordClick(sat); showPopup(m.mx,m.my,sat);
+}
+
+// ── popup ──
+function showPopup(mx,my,sat){
+  var v=evalAt(mx,my), lv=Math.round(v*100)/100;
+  var steps='Step 1: Substitute ('+fr(mx)+', '+fr(my)+')\n'+
+    '  '+parsed.a+'('+fr(mx)+') + '+parsed.b+'('+fr(my)+') '+parsed.sym+' '+parsed.c+'\n'+
+    'Step 2: Compute left side\n  '+lv+' '+parsed.sym+' '+parsed.c+'\n'+
+    'Step 3: Result → '+(sat?'✓ TRUE':'✗ FALSE');
+  gel('pcalc').textContent=steps;
+  var hint=gel('phint');
+  if(sat){
+    gel('popup').className='popup tp show';
+    gel('ptitle').textContent='✓ TRUE — Inside the Region!';
+    gel('pmsg').textContent=storyMode
+      ?'With '+fr(mx)+' apples and '+fr(my)+' oranges, you are within budget!'
+      :'The point ('+fr(mx)+', '+fr(my)+') satisfies the inequality — it is in the solution set!';
+    hint.style.display='none';
+  } else {
+    gel('popup').className='popup fp show';
+    gel('ptitle').textContent='✗ Oops — Outside the Region!';
+    hint.style.display='block';
+    hint.textContent='The result was '+lv+' '+parsed.sym+' '+parsed.c+', which is false. Did you mean to shade the other side, or should we check the calculation again?';
+    gel('pmsg').textContent=storyMode
+      ?'With '+fr(mx)+' apples and '+fr(my)+' oranges you would go over budget!'
+      :'Point ('+fr(mx)+', '+fr(my)+') does NOT satisfy the inequality. Keep exploring!';
+  }
+  gel('overlay').classList.add('show');
+}
+function closePopup(){
+  gel('popup').className='popup';
+  gel('overlay').classList.remove('show');
+}
+
+// ── toggles ──
+function toggleStory(){
+  storyMode=!storyMode;
+  gel('tog-story').classList.toggle('on',storyMode);
+  gel('story-info').classList.toggle('show',storyMode);
+  renderGraph();
+}
+function toggleShade(){
+  showShade=!showShade;
+  gel('tog-shade').classList.toggle('on',showShade);
+  renderGraph();
+}
+function togglePoint(){
+  showPoint=!showPoint;
+  gel('tog-point').classList.toggle('on',showPoint);
+  renderGraph();
+}
+
+// ── export ──
+function exportImage(){
+  if(!canvas) return;
+  ctx.fillStyle='rgba(91,141,238,0.35)';
+  ctx.font='bold 12px Courier New,monospace'; ctx.textAlign='right';
+  ctx.fillText(currentStudent+' · InequalityLab',W-10,H-10);
+  var a=document.createElement('a');
+  a.download=(currentStudent||'graph').replace(/\s+/g,'_')+'_graph.png';
+  a.href=canvas.toDataURL('image/png'); a.click();
+  setTimeout(renderGraph,100);
+}
+
+// ── dashboard ──
+function renderDashboard(){
+  var s=getSessions(), g=gel('dash-grid');
+  if(!s.length){ g.innerHTML='<div class="no-s">No students have signed in yet. Waiting for activity…</div>'; return; }
+  g.innerHTML=s.map(function(x){
+    return '<div class="scard" data-name="'+x.name+'">'+
+  '<div class="sn">👤 '+x.name+'</div>'+
+  '<div class="st">🕐 Signed in: '+(x.time||'—')+'</div>'+
+  '<div class="si">Last: '+(x.ineq||'—')+'</div>'+
+
+  // WORK HISTORY DISPLAY
+  '<div class="si" style="margin-top:6px;max-height:80px;overflow:auto">'+
+    (x.workHistory && x.workHistory.length
+      ? x.workHistory.map(w => '📌 '+w.ineq+' <br><small>'+w.time+'</small>').join('<br><br>')
+      : 'No history')+
+  '</div>'+
+
+  '<div class="ss">'+
+    '<span class="chip g">✓ '+(x.trueClicks||0)+' correct</span>'+
+    '<span class="chip r">✗ '+(x.falseClicks||0)+' oops</span>'+
+    '<span style="color:var(--muted);font-size:.78rem">'+(x.clicks||0)+' total</span>'+
+  '</div>'+
+
+  // DELETE BUTTON (NEW)
+ 
+'</div>';
+  }).join('');
+}
+
+function deleteStudent(name){
+  let s = getSessions();
+
+  // remove student completely OR you can clear only history
+  s = s.filter(x => x.name !== name);
+
+  localStorage.setItem('iq_sess', JSON.stringify(s));
+
+  renderDashboard(); // refresh UI
+}
+
+function startDashRefresh(){
+  if(dashTimer) clearInterval(dashTimer);
+  dashTimer=setInterval(function(){
+    if(gel('dashboard').classList.contains('active')) renderDashboard();
+  },5000);
+}
+
+// ── AUTH SYSTEM ──
+function getUsers(){
+  return JSON.parse(localStorage.getItem('users')||'[]');
+}
+
+function saveUsers(users){
+  localStorage.setItem('users', JSON.stringify(users));
+}
+
+// SHOW LOGIN / SIGNUP
+gel('show-login').onclick = function(){
+  gel('login-form').style.display='block';
+  gel('signup-form').style.display='none';
+  gel('auth-title').textContent='Login';
+};
+
+gel('show-signup').onclick = function(){
+  gel('login-form').style.display='none';
+  gel('signup-form').style.display='block';
+  gel('auth-title').textContent='Sign Up';
+};
+
+// SIGN UP
+gel('btn-signup').onclick = async function(){
+
+  let name = gel('su-name').value.trim();
+  let email = gel('su-user').value.trim();
+  let pass = gel('su-pass').value.trim();
+
+  if(!name || !email || !pass){
+    gel('signup-err').style.display='block';
+    return;
+  }
+
+  try{
+
+    // CREATE FIREBASE ACCOUNT
+    const userCredential =
+      await createUserWithEmailAndPassword(auth, email, pass);
+
+    // SET DISPLAY NAME
+    await updateProfile(userCredential.user, {
+      displayName: name
+    });
+
+    // SAVE EXTRA INFO TO FIRESTORE
+    await setDoc(doc(db, "students", userCredential.user.uid), {
+      name: name,
+      email: email,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Account created successfully!");
+
+    currentStudent = name;
+
+    gel('topbar-name').textContent = name;
+
+    showScreen('landing');
+
+  }catch(err){
+
+    console.log(err);
+
+    alert(err.message);
+
+  }
+
+};
+// LOGIN
+gel('btn-login').onclick = async function(){
+
+  let email = gel('login-user').value.trim();
+  let pass = gel('login-pass').value.trim();
+
+  try{
+
+    const userCredential =
+      await signInWithEmailAndPassword(auth, email, pass);
+
+    const user = userCredential.user;
+
+    currentStudent = user.displayName;
+
+    gel('topbar-name').textContent = user.displayName;
+
+    // SAVE LOGIN HISTORY
+    await addDoc(collection(db, "loginHistory"), {
+      name: user.displayName,
+      email: user.email,
+      action: "LOGIN",
+      time: serverTimestamp()
+    });
+
+    showScreen('landing');
+
+  }catch(err){
+
+    console.log(err);
+
+    gel('login-err').style.display='block';
+
+  }
+
+};
+
+gel('btn-clear-all').addEventListener('click', function(){
+
+  const ok = confirm("Delete ALL teacher dashboard data?");
+
+  if(!ok) return;
+
+  localStorage.removeItem('iq_sess');
+
+  alert("All teacher data cleared!");
+
+  renderDashboard();
+
+});
+
+// ── wire buttons ──
+gel('rc-student').addEventListener('click',function(){ showScreen('student-signin'); });
+gel('rc-teacher').addEventListener('click',function(){ showScreen('teacher-signin'); });
+gel('btn-s-back').addEventListener('click',function(){ showScreen('landing'); });
+gel('btn-t-back').addEventListener('click',function(){ showScreen('landing'); });
+gel('btn-app-out').addEventListener('click',function(){ showScreen('landing'); });
+gel('btn-dash-out').addEventListener('click',function(){ showScreen('landing'); });
+gel('btn-s-go').addEventListener('click',studentSignIn);
+gel('btn-t-go').addEventListener('click',teacherSignIn);
+gel('btn-export').addEventListener('click',exportImage);
+gel('pop-close-btn').addEventListener('click',closePopup);
+gel('overlay').addEventListener('click',closePopup);
+gel('sname-input').addEventListener('keydown',function(e){ if(e.key==='Enter') studentSignIn(); });
+gel('t-pass').addEventListener('keydown',function(e){ if(e.key==='Enter') teacherSignIn(); });
+gel('tog-story').addEventListener('click',toggleStory);
+gel('tog-shade').addEventListener('click',toggleShade);
+gel('tog-point').addEventListener('click',togglePoint);
+
+window.addEventListener('resize',function(){
+  if(gel('app').classList.contains('active')){ initCanvas(); renderGraph(); }
+});
+
+// ── init ──
+buildKeypad();
+gel('ineq-display').textContent=rawInput;
+})();
+
+// CLEAR ALL DATA
+
+// AUTH STATE
+onAuthStateChanged(auth, async(user)=>{
+
+  if(user){
+
+    currentStudent = user.displayName;
+
+    gel('topbar-name').textContent = user.displayName;
+
+    // SAVE LOGIN HISTORY
+    await addDoc(collection(db, "loginHistory"), {
+      name: user.displayName,
+      email: user.email,
+      action: "LOGIN",
+      time: serverTimestamp()
+    });
+
+  }
+
+});
+// GOOGLE LOGIN
+gel('btn-google-login').onclick = async function(){
+
+  const provider = new GoogleAuthProvider();
+
+  try{
+
+    const result = await signInWithPopup(auth, provider);
+
+    const user = result.user;
+
+    currentStudent = user.displayName;
+
+    gel('topbar-name').textContent = user.displayName;
+
+    // SAVE LOGIN INFO
+    await setDoc(doc(db, "students", user.uid), {
+      name: user.displayName,
+      email: user.email,
+      lastLogin: serverTimestamp()
+    }, { merge:true });
+
+    showScreen('landing');
+
+  }catch(err){
+    alert(err.message);
+  }
+
+};
+
+gel('btn-app-out').addEventListener('click',function(){ showScreen('landing'); });
+gel('btn-app-out').addEventListener('click', async function(){
+
+  if(auth.currentUser){
+
+    await addDoc(collection(db, "loginHistory"), {
+      name: auth.currentUser.displayName,
+      email: auth.currentUser.email,
+      action: "LOGOUT",
+      time: serverTimestamp()
+    });
+
+    await signOut(auth);
+
+  }
+
+  showScreen('landing');
+
+});
+
+</script>
+
+</body>
+</html>
